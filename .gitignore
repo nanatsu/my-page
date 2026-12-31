@@ -1,3 +1,9 @@
 memo.md
 .build/
 node_modules/
+__pycache__/
+kyou/
+nikki/
+yomu/
+fusen.html
+yotei.txt
