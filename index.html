@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>わたしの頁</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 3rem 1.25rem 9rem; /* 下は猫の通り道 */
+      background: #faf7f0;
+      color: #33302b;
+      font-family: "Yu Gothic UI", "Meiryo", sans-serif;
+      line-height: 1.8;
+    }
+    main {
+      max-width: 34rem;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0 0 2rem;
+      font-size: 2rem;
+    }
+    h2 {
+      margin: 2rem 0 0.5rem;
+      font-size: 1.15rem;
+      color: #2f6650;
+    }
+    ul {
+      margin: 0;
+      padding-left: 1.4rem;
+    }
+    p {
+      margin: 0;
+    }
+
+    /* 下の端を歩く猫 */
+    #cat {
+      position: fixed;
+      left: 0;
+      bottom: 0;
+      width: 72px;
+      height: 52px;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+    #cat:focus-visible {
+      outline: 2px solid #2f6650;
+      border-radius: 8px;
+    }
+    #cat svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    #cat .leg {
+      transform-box: fill-box;
+      transform-origin: 50% 0;
+    }
+    #cat .tail {
+      transform-origin: 14px 24px;
+      animation: cat-tail 1.6s ease-in-out infinite alternate;
+    }
+    #cat.walking .leg {
+      animation: cat-step 0.35s ease-in-out infinite alternate;
+    }
+    #cat.walking .leg.b {
+      animation-direction: alternate-reverse;
+    }
+    @keyframes cat-step {
+      from { transform: rotate(-22deg); }
+      to { transform: rotate(22deg); }
+    }
+    @keyframes cat-tail {
+      from { transform: rotate(-8deg); }
+      to { transform: rotate(10deg); }
+    }
+    #bubble {
+      position: fixed;
+      left: 0;
+      bottom: 62px;
+      box-sizing: border-box;
+      max-width: min(18rem, calc(100vw - 16px));
+      padding: 0.5rem 0.9rem;
+      border: 2px solid #33302b;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      visibility: hidden;
+    }
+    #bubble.open {
+      visibility: visible;
+    }
+    #bubble::after {
+      content: "";
+      position: absolute;
+      left: var(--tip, 50%);
+      bottom: -8px;
+      width: 12px;
+      height: 12px;
+      margin-left: -6px;
+      border: solid #33302b;
+      border-width: 0 2px 2px 0;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #cat .tail, #cat.walking .leg {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>わたしの頁</h1>
+
+    <h2>好きな物</h2>
+    <!-- ここの三つを、自分の好きな物に書きかえる -->
+    <ul>
+      <li>猫</li>
+      <li>あたたかいお茶</li>
+      <li>散歩</li>
+    </ul>
+
+    <h2>今作りたい物</h2>
+    <!-- ここの一行を、自分の作りたい物に書きかえる -->
+    <p>毎日のひとことを残せる、小さな日記の道具。</p>
+
+    <h2>さいきんの覚え書き</h2>
+    <!-- memo.md の最後の三行をうつしたもの。猫もここから一つ選んで話す -->
+    <ul id="notes">
+      <li>2026-12-30 はじめて道具を作った</li>
+      <li>2026-12-30 水の猫を作った</li>
+      <li>2026-12-30 作業と休みの窓を作った</li>
+    </ul>
+  </main>
+
+  <div id="bubble" role="status"></div>
+  <button id="cat" type="button" aria-label="猫に覚え書きを聞く">
+    <svg viewBox="0 0 72 52" aria-hidden="true">
+      <g fill="#1f1d1b">
+        <path class="tail" d="M15 26 C5 24 9 13 4 7" fill="none" stroke="#1f1d1b" stroke-width="4.5" stroke-linecap="round"/>
+        <rect class="leg b" x="19" y="32" width="5" height="19" rx="2.5"/>
+        <rect class="leg" x="25" y="32" width="5" height="19" rx="2.5"/>
+        <rect class="leg b" x="41" y="32" width="5" height="19" rx="2.5"/>
+        <rect class="leg" x="47" y="32" width="5" height="19" rx="2.5"/>
+        <rect x="12" y="20" width="42" height="18" rx="9"/>
+        <path d="M46 14 L46 3 L54 9 Z M58 9 L66 3 L66 14 Z"/>
+        <ellipse cx="56" cy="17" rx="11.5" ry="10.5"/>
+      </g>
+      <g fill="#f2c94c">
+        <ellipse cx="53" cy="16" rx="2" ry="2.8"/>
+        <ellipse cx="61" cy="16" rx="2" ry="2.8"/>
+      </g>
+      <path d="M56 20.5 h2.6 l-1.3 1.6 Z" fill="#e39a9a"/>
+    </svg>
+  </button>
+
+  <script>
+    (() => {
+      const cat = document.getElementById("cat");
+      const art = cat.querySelector("svg");
+      const bubble = document.getElementById("bubble");
+      const still = matchMedia("(prefers-reduced-motion: reduce)");
+      const speed = 45;       // 一秒に進む幅(px)
+      const talkTime = 6000;  // 吹き出しを出しておく時間(ミリ秒)
+
+      let x = 20;
+      let dir = 1;
+      let last = null;
+      let lastNote = -1;
+      let talkTimer = 0;
+      let talking = false;
+
+      const roomWidth = () => document.documentElement.clientWidth;
+
+      function placeBubble() {
+        const center = x + cat.offsetWidth / 2;
+        const max = roomWidth() - bubble.offsetWidth - 8;
+        const left = Math.max(8, Math.min(center - bubble.offsetWidth / 2, max));
+        bubble.style.left = left + "px";
+        const tip = Math.max(18, Math.min(center - left, bubble.offsetWidth - 18));
+        bubble.style.setProperty("--tip", tip + "px");
+      }
+
+      function walk(now) {
+        // 別の頁を見ていた後に、猫が飛ばないようにする
+        const dt = last === null ? 0 : Math.min((now - last) / 1000, 0.1);
+        last = now;
+        const walking = !talking && !still.matches;
+        const max = Math.max(0, roomWidth() - cat.offsetWidth);
+        if (walking) x += dir * speed * dt;
+        if (x >= max) { x = max; dir = -1; }
+        if (x <= 0) { x = 0; dir = 1; }
+        cat.classList.toggle("walking", walking);
+        cat.style.transform = `translateX(${x}px)`;
+        art.style.transform = `scaleX(${dir})`;
+        if (talking) placeBubble();
+        requestAnimationFrame(walk);
+      }
+
+      cat.addEventListener("click", () => {
+        const notes = [...document.querySelectorAll("#notes li")];
+        if (notes.length === 0) {
+          bubble.textContent = "まだ覚え書きがないよ";
+        } else {
+          // 同じ物が続かないように選ぶ
+          let i = Math.floor(Math.random() * notes.length);
+          if (notes.length > 1 && i === lastNote) i = (i + 1) % notes.length;
+          lastNote = i;
+          bubble.textContent = notes[i].textContent.trim();
+        }
+        talking = true;
+        bubble.classList.add("open");
+        clearTimeout(talkTimer);
+        talkTimer = setTimeout(() => {
+          talking = false;
+          bubble.classList.remove("open");
+        }, talkTime);
+      });
+
+      requestAnimationFrame(walk);
+    })();
+  </script>
+</body>
+</html>
